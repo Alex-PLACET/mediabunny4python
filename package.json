@@ -1,0 +1,11 @@
+{
+  "name": "mediabunny4python",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Vendors MediaBunny and serves pyjs 7 + Pyodide for mediabunny4python tests",
+  "dependencies": {
+    "@derthorsten/pyjs": "7.0.0",
+    "mediabunny": "1.66.8",
+    "pyodide": "314.0.8"
+  }
+}

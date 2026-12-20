@@ -1,0 +1,62 @@
+[workspace]
+name = "mediabunny4python"
+description = "MediaBunny on pyjs 7 and Pyodide through a typed Python API"
+channels = ["conda-forge"]
+platforms = ["linux-64", "osx-arm64", "osx-64"]
+requires-pixi = ">=0.84"
+
+[feature.dev.dependencies]
+python = "3.14.*"
+pytest = "*"
+pytest-cov = "*"
+ruff = "*"
+nodejs = "*"
+# provides the Playwright CLI + node module (lib/node_modules/playwright)
+playwright = "*"
+python-build = "*"
+hatchling = "*"
+
+[environments]
+default = ["dev"]
+
+[tasks.lint]
+description = "Check formatting and lint with Ruff"
+cmd = "ruff check . && ruff format --check ."
+
+[tasks.format]
+description = "Auto-fix lint findings and format with Ruff"
+cmd = "ruff check --fix . && ruff format ."
+
+[tasks.test]
+description = "Run host CPython unit tests"
+cmd = "pytest tests -q"
+
+[tasks.coverage]
+description = "Run host unit tests with branch coverage (terminal + XML + HTML)"
+cmd = """
+pytest tests -q \
+  --cov=mediabunny4python \
+  --cov-branch \
+  --cov-report=term-missing \
+  --cov-report=xml:coverage.xml \
+  --cov-report=html:htmlcov
+"""
+
+[tasks.install-js]
+description = "Install pinned MediaBunny, pyjs 7 and Pyodide npm packages"
+cmd = "npm ci --no-audit --no-fund"
+
+[tasks.vendor]
+description = "Vendor the MediaBunny ES module bundle and upstream license into the package"
+depends-on = ["install-js"]
+cmd = "node scripts/vendor.mjs"
+
+[tasks.build]
+description = "Build the wheel with the vendored MediaBunny bundle"
+depends-on = ["vendor"]
+cmd = "python -m build --wheel --no-isolation"
+
+[tasks.browser-test]
+description = "Run MediaBunny integration tests in headless Chromium on pyjs 7 and Pyodide"
+depends-on = ["vendor"]
+cmd = 'NODE_PATH="$CONDA_PREFIX/lib/node_modules" node tests/browser/run.cjs'
